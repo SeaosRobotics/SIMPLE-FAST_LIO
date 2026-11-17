@@ -101,11 +101,19 @@ roslaunch sfast_lio mapping_rs_relocalization.launch
 rosbag play YOUR_DOWNLOADED.bag
 ```
 
-## 5. Directly Run
+## 5. Save 2D Map
+`launch/mapping_2d.launch` runs `octomap_server`, which projects the registered cloud into a 2D occupancy grid on `/projected_map`. It does not save the map automatically. After the bag finishes, keep `octomap_server` running and save the map from another terminal:
+```
+mkdir -p ~/maps
+rosrun map_server map_saver map:=/projected_map -f ~/maps/levox_12_8
+```
+This writes `levox_12_8.pgm` and `levox_12_8.yaml` to `~/maps`.
+
+## 6. Directly Run
 The same as [FAST_LIO](https://github.com/hku-mars/FAST_LIO).
 
 
-## 6. Performance Comparison
+## 7. Performance Comparison
 Here we use the dataset (The Main Building in the University of
 Hong Kong) in FAST-LIO paper.
 The sensor suite is handheld during the data
@@ -122,7 +130,7 @@ S-FAST_LIO|7.07ms|0.037%|
 
 
 
-## 7. Acknowledgements
+## 8. Acknowledgements
 Thanks for the authors of [FAST-LIO](https://github.com/hku-mars/FAST_LIO).
 
 ![Star History Chart](https://api.star-history.com/svg?repos=zlwang7/S-FAST_LIO&type=Date)

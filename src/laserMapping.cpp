@@ -15,6 +15,7 @@
 #include <pcl/point_types.h>
 #include <pcl/filters/voxel_grid.h>
 #include <pcl/io/pcd_io.h>
+#include <pcl/common/io.h>
 #include <sensor_msgs/PointCloud2.h>
 #include <tf/transform_datatypes.h>
 #include <tf/transform_broadcaster.h>
@@ -710,23 +711,36 @@ int main(int argc, char **argv)
     /**************** save map ****************/
     /* 1. make sure you have enough memories
     /* 2. pcd save will largely influence the real-time performences **/
-    if (pcl_wait_save->size() > 0 && pcd_save_en)
+    if (pcd_save_en)
     {
+        cout << "Saving map: merging " << pcd_index << " scan files..." << endl;
         pcl::PointCloud<pcl::PointXYZ>::Ptr cloud(new pcl::PointCloud<pcl::PointXYZ>);
-        for (size_t i = 1; i <= pcd_index; i++)
+        pcl::PCDReader reader;
+        pcl::PointCloud<pcl::PointXYZ> cloud_temp;
+        for (int i = 1; i <= pcd_index; i++)
         {
-            pcl::PointCloud<pcl::PointXYZ>::Ptr cloud_temp(new pcl::PointCloud<pcl::PointXYZ>);
             string all_points_dir(string(string(ROOT_DIR) + "PCD/scans_") + to_string(i) + string(".pcd"));
-            pcl::PCDReader reader;
-            reader.read(all_points_dir, *cloud_temp);
-            *cloud = *cloud + *cloud_temp;
+            if (reader.read(all_points_dir, cloud_temp) == 0)
+                *cloud += cloud_temp; // append in place (no full copy each iteration)
         }
+
+        // Include points not yet flushed to scans_*.pcd (always the case when interval <= 0)
+        pcl::PointCloud<pcl::PointXYZ> remaining;
+        pcl::copyPointCloud(*pcl_wait_save, remaining);
+        *cloud += remaining;
 
         string file_name = string("GlobalMap.pcd");
         string all_points_dir(string(string(ROOT_DIR) + "PCD/") + file_name);
-        pcl::PCDWriter pcd_writer;
-        cout << "current scan saved to /PCD/" << file_name << endl;
-        pcd_writer.writeBinary(all_points_dir, *cloud);
+        if (cloud->empty())
+        {
+            cout << "GlobalMap is empty, skip saving" << endl;
+        }
+        else
+        {
+            pcl::PCDWriter pcd_writer;
+            cout << "current scan saved to " << all_points_dir << endl;
+            pcd_writer.writeBinary(all_points_dir, *cloud);
+        }
 
         //////////////////////////////////////
         PointVector().swap(ikdtree.PCL_Storage);
@@ -737,8 +751,11 @@ int main(int argc, char **argv)
         string file_name1 = string("GlobalMap_ikdtree.pcd");
         pcl::PCDWriter pcd_writer1;
         string all_points_dir1(string(string(ROOT_DIR) + "PCD/") + file_name1);
-        cout << "current scan saved to /PCD/" << file_name1 << endl;
-        pcd_writer1.writeBinary(all_points_dir1, *featsFromMap);
+        if (!featsFromMap->empty())
+        {
+            cout << "current scan saved to " << all_points_dir1 << endl;
+            pcd_writer1.writeBinary(all_points_dir1, *featsFromMap);
+        }
     }
 
     return 0;

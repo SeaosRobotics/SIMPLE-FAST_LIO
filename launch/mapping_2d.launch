@@ -1,0 +1,24 @@
+<launch>
+  <!--
+    Save the 2D occupancy map (octomap_server does not save it automatically).
+    After the bag finishes, keep this node running and run in another terminal:
+
+      mkdir -p ~/maps
+      rosrun map_server map_saver map:=/projected_map -f ~/maps/levox_12_8
+  -->
+  <node pkg="octomap_server" type="octomap_server_node" name="octomap_server">
+    <param name="frame_id" value="camera_init"/>
+    <param name="resolution" value="0.05"/>
+    <param name="sensor_model/max_range" value="30.0"/>
+
+    <param name="pointcloud_min_z" value="0.5"/>  <!-- input filter: drop points below this height (m, camera_init) before they enter the 3D map -->
+    <param name="pointcloud_max_z" value="1.0"/>  <!-- input filter: drop points above this height -->
+    <param name="occupancy_min_z" value="0.2"/>   <!-- 2D map: lowest occupied voxel height that counts as an obstacle -->
+    <param name="occupancy_max_z" value="0.6"/>   <!-- 2D map: highest occupied voxel height that counts as an obstacle -->
+
+    <param name="filter_ground" value="false"/>
+    <param name="latch" value="true"/>  <!-- keep last map available so map_saver works after the bag ends -->
+
+    <remap from="cloud_in" to="/cloud_registered_body"/>
+  </node>
+</launch>
