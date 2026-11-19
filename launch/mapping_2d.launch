@@ -13,8 +13,8 @@
 
     <param name="pointcloud_min_z" value="0.5"/>  <!-- input filter: drop points below this height (m, camera_init) before they enter the 3D map -->
     <param name="pointcloud_max_z" value="1.0"/>  <!-- input filter: drop points above this height -->
-    <param name="occupancy_min_z" value="0.2"/>   <!-- 2D map: lowest occupied voxel height that counts as an obstacle -->
-    <param name="occupancy_max_z" value="0.6"/>   <!-- 2D map: highest occupied voxel height that counts as an obstacle -->
+    <param name="occupancy_min_z" value="-0.3"/>   <!-- 2D map: lowest occupied voxel height that counts as an obstacle -->
+    <param name="occupancy_max_z" value="0.60"/>   <!-- 2D map: highest occupied voxel height that counts as an obstacle -->
 
     <param name="filter_ground" value="false"/>
     <param name="latch" value="true"/>  <!-- keep last map available so map_saver works after the bag ends -->
